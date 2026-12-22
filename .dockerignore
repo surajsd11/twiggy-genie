@@ -1,0 +1,16 @@
+*
+!package.json
+!package-lock.json
+!accounts.js
+!agent.js
+!genie.js
+!extras.js
+!groq.js
+!mcp.js
+!server.js
+!restaurants.json
+!evaluation.json
+!evaluation-live.json
+!dishes.json
+!public/
+!public/**

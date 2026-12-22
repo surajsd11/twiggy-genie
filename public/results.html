@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy Genie · Evaluation</title><link rel="stylesheet" href="/style.css">
+<style>
+main{padding:36px 0}a{color:var(--ink)}h1{font-size:clamp(32px,5vw,56px)}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px;margin:25px 0}
+#metrics div{background:#ffead4;border-radius:18px;padding:20px;font-size:14px}
+#metrics strong{display:block;font-size:29px;letter-spacing:-1px;margin-bottom:8px}
+summary{display:grid;grid-template-columns:44px 1fr 128px 80px;gap:12px;align-items:center;line-height:1.5}summary b{color:#166a40}
+details{border-top:1px solid #ddd6cc;padding:16px 0;margin:0}details p{margin-left:55px;font-family:monospace}
+#note{max-width:840px;font-size:16px}#cases{margin-top:20px}
+@media(max-width:650px){summary{grid-template-columns:32px 1fr}details p{margin-left:0}}
+</style><script src="/results.js" defer></script></head>
+<body><main><div class="top"><a href="/">← Twiggy Genie</a>
+<select aria-label="Evaluation mode" id="mode"><option value="evaluation-live">Groq with local fallback</option><option value="evaluation">Offline MCP</option></select></div>
+<h1>Ordering evaluation</h1>
+<div id="metrics"></div><p id="note"></p>
+<div class="top"><h2>Case details</h2><select id="filter" aria-label="Filter cases"><option value="">All outcomes</option><option value="ordered">Simulated orders</option><option value="stopped">Clarifications and refusals</option><option value="failed">Failures</option></select></div>
+<div id="cases"></div></main></body></html>

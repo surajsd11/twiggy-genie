@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy Genie · Food delivery</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/art.js"></script><script defer src="/chat.js"></script><script defer src="/extras.js"></script><script defer src="/app.js"></script>
+</head><body>
+<header><nav class="navbar">
+<a class="brand" href="/"><span id="logo"></span>Twiggy<span>Genie</span></a>
+<button id="locationBtn" data-action="preferences"><i data-icon="pin"></i><span id="city"></span>⌄</button>
+<div class="spacer"></div>
+<button data-action="account" aria-label="Account"><i data-icon="account"></i><span id="accountLabel">Sign in</span></button>
+<button data-action="orders" aria-label="Orders"><i data-icon="orders"></i><span>Orders</span></button>
+<button data-action="preferences" aria-label="Preferences"><i data-icon="prefs"></i><span>Preferences</span></button>
+<button data-action="bag" class="dark"><i data-icon="bag"></i>Bag <b id="count">0</b></button>
+</nav></header>
+<main>
+<section class="hero">
+<div class="intro"><div class="eyebrow"><i data-icon="star"></i> ASK GENIE <div class="spacer"></div><button id="voice">Dictate</button><button id="speak" aria-pressed="false">Read aloud off</button></div>
+<h1>What are you craving?</h1>
+<form id="prompt">
+<input id="query" required maxlength="500" aria-label="Ask Genie" placeholder="Try “Something spicy and veg under ₹300”" autocomplete="off">
+<button class="primary" aria-label="Send request"><i data-icon="arrow"></i></button></form>
+<div class="suggestions">
+<button data-prompt="Quick lunch under ₹250">Quick lunch under ₹250</button>
+<button data-prompt="Something spicy">Something spicy</button>
+<button data-prompt="A sweet treat">Sweet treat</button>
+</div></div>
+<div id="mascot"></div>
+</section>
+<div id="filters"></div>
+<section id="conversation" hidden>
+ <div class="chatbox">
+ <div class="line"><h2>Genie chat</h2><button data-action="reset">New chat</button></div>
+<button id="orderUpdate" hidden data-action="orders" aria-live="polite"></button>
+ <div id="turns" role="log" aria-live="polite"></div>
+ <form id="followup"><input aria-label="Reply to Genie" required maxlength="500" autocomplete="off" placeholder="Reply to Genie…"><button class="primary">Send</button></form>
+ </div>
+ <aside id="liveBag" aria-label="Live bag"></aside>
+</section>
+<section id="response" hidden aria-live="polite"></section>
+<div class="heading"><h2>Explore by cuisine</h2></div>
+<div id="categories"></div>
+<div class="heading tools"><h2 id="title">Top picks near you</h2>
+<label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Search dishes or restaurants" aria-label="Search menu"></label>
+<select id="sort" aria-label="Sort dishes"><option value="best">Top rated</option><option value="fast">Fastest first</option><option value="cheap">Lowest price</option></select></div>
+<div id="grid" class="grid"></div><button id="more" data-action="more">Show more</button>
+<footer><a href="/results.html">Evaluation results</a> · Simulated orders · Food illustrations represent cuisine styles. Check ingredients and cross-contact with the restaurant.</footer>
+</main>
+<dialog><button class="close" data-action="close" aria-label="Close">×</button><div id="panel"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

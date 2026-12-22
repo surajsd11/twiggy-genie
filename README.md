@@ -1,0 +1,99 @@
+# Twiggy Genie
+
+Run `npm ci` and `npm start` with Node 24. Open [the web app](http://127.0.0.1:4173/) and select **Sign in → Create an account** to save a guest bag. Under **Preferences**, set a delivery address, city, coordinates, budget, diet and allergens. Use fictional addresses. All orders and deliveries are simulations.
+
+## Recorded agent evaluation
+
+| Metric | Groq with local fallback | Offline MCP |
+|---|---:|---:|
+| Passed sample tasks | 40/40 | 40/40 |
+| Detected constraint violations | 0 | 0 |
+| Simulated orders | 32 | 32 |
+| Mean MCP calls per task | 5.05 | 5.05 |
+| Mean first reply | 259.72 ms | 4.11 ms |
+| Mean complete task | 409.75 ms | 12.53 ms |
+| Groq planning turns | 14/104 | 0/104 |
+| Tokens reported on successful calls | 19,665 | 0 |
+| Estimated inference cost | $0 assuming free plan | $0 |
+
+Run `npm run eval` offline or `npm run eval:live` with a private Groq key. Each starts an isolated in-memory server. The live run consumes quota and can fall back. The other 90 turns include automatic rule handling, explicit confirmation and fallback. Cost is an estimate, not a billing measurement. The [live report](evaluation-live.json) and [offline report](evaluation.json) are snapshots of individual runs. Open [/results.html](http://127.0.0.1:4173/results.html) while the server runs to inspect each trace.
+
+The harness submits all 40 supplied requests using fresh profiles through the streaming agent and SDK tools. For recommendations, a scripted user explicitly chooses the first displayed option, including labelled alternatives, verifies a preview, and approves. Tests inspect source IDs, availability, dietary labels, allergens, prices, selected quantities, timing for the first scenario and order totals. Six cases ask a question and two refuse. The over-budget Pune request cannot reach high-value checkout. Separate integration tests exercise a valid ₹3,430 bag. These figures measure the included assertions, not hidden tasks, general accuracy or an independently judged score.
+
+## Bonus features
+
+- Choose **Dictate** to fill the prompt, check it, then send. **Read aloud** speaks the response. Browser support and microphone permission are required. The browser may use a remote speech service.
+- Try “teekha veg 500 ke andar bina moongfali”, “dusra wala add karo” or “do kar do”. Hinglish support covers common phrases. The first suggestion changes with browser time.
+- Add one dish and choose **Bag → Start group order**. Share the 30-minute link with trusted participants. Only the host checks out. For localhost use another browser profile on the same machine. Remote participants need the hosted endpoint.
+- Ask “my usual” for the most frequently ordered eligible favourite in this city. The app checks the current menu before offering it. Live updates in chat use server-sent events.
+
+## Deployment and demo
+
+See [architecture](ARCHITECTURE.md), [walkthrough](WALKTHROUGH.md) and [run instructions](RUN.md).
+
+```sh
+docker build -t twiggy-genie .
+docker run --rm -p 127.0.0.1:4173:4173 -v twiggy-data:/data twiggy-genie
+```
+
+The [Render blueprint](render.yaml) requests one free web service. [Deploy on Render](https://render.com/deploy?repo=https://github.com/surajsd11/twiggy-genie). Use the service URL in place of localhost, retaining the /mcp path. The image excludes local credentials and databases. Without a privately configured GROQ_API_KEY the hosted service uses local MCP logic. Free ephemeral storage can lose accounts and orders on restart. Use synthetic data only.
+
+## Connect an MCP client
+
+Use Streamable HTTP at `http://127.0.0.1:4173/mcp`. Send `Authorization: Bearer <token>` on every request. The stateless server accepts JSON POST requests. Configure your client to accept both application/json and text/event-stream. Use **Account → Generate new token** for your own cart. Generating a replacement immediately revokes the previous MCP token. Tokens expire after 24 hours. Never share a personal bearer token.
+
+Each POST to `/api/eval/token` creates an independent test user. In PowerShell run
+
+```powershell
+$base = 'http://127.0.0.1:4173'
+$body = '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+$result = Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType 'application/json' -Body $body
+$headers = @{Authorization = "Bearer $($result.token)"}
+```
+
+The JSON response contains a single `token` property. Supported diets are veg, jain, eggetarian and nonveg. An omitted test address defaults to a simulated destination in the profile city. Delivery estimates use city-centre coordinates unless a numeric [latitude, longitude] pair is supplied as `point`.
+
+| Tool | Example arguments | Result |
+|---|---|---|
+| search_restaurants | `{"veg":true,"min_spice":4,"max_price":300,"max_eta_minutes":30}` | Open restaurants and matching examples. Also accepts cuisine, query, min_rating, diet, allergens, city and max_spice. |
+| get_menu | `{"restaurant_id":"R001"}` | Full menu with eligibility flags |
+| add_to_cart | `{"dish_id":"D0001","quantity":1}` | Updated cart. Use mode set for absolute quantity, zero to remove. |
+| view_cart | `{}` | Items, total and ETA |
+| preview_order | `{}` | Address, totals and a five-minute confirmation_id. Supply address if none saved. |
+| place_order | `{"confirmation_id":"<from preview>"}` | Order ID or new confirmation challenge |
+| track_order | `{"order_id":"<from placement>"}` | Current status |
+| cancel_order | `{"order_id":"<from placement>"}` | Cancellation during PLACED or ACCEPTED |
+
+Show the preview and wait for explicit approval before calling place_order. Above ₹2,000, show the returned second challenge, ask again and use the new ID. Profile changes, bag changes, a new preview, expiry and completed orders invalidate previous IDs. The simulator advances every 30 seconds through PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED. The browser refreshes open order history every five seconds.
+
+## Chat walkthrough
+
+Save a sample delivery address in Preferences, choose Bengaluru and try “spicy paneer”, “add the second one”, “make it two”, then “swap the paneer for something less spicy”. Check the item names, prices, ETA and delivery address. Reply “yes” to the latest preview to place a simulated order, or “no” to leave the bag unchanged. Try “track my order” or “cancel my order”. Select New chat to discard conversational context while keeping your bag.
+
+The web chat sends POST requests to `/api/agent` and consumes newline-delimited JSON as it arrives. These events stream tool progress, cart updates and server-written reply fragments. Groq selects tool calls and ranks dishes. Raw model token streams are never rendered. The agent uses an official SDK Client connected to the same MCP tool definitions through an in-process transport. External assistants connect over HTTP. Both share the account and transaction checks. The model has no access to placement tokens. A separate server approval step calls place_order after a matching chat turn. Chat context expires after 30 minutes of inactivity or a server restart.
+
+## Verification and scope
+
+Run `npm test` for the local intent suite, DOM checkout, mock Groq tests, account checks, SDK integration and Inspector CLI. Use `npm run test:inspector` to run the real client check alone. It launches an isolated local server, obtains a disposable test credential, lists the tools and reads an empty cart.
+
+The 40 sample checks exercise local HTTP logic. They do not measure live agent success, cost, tool usage or latency. Agent tests separately exercise the MCP conversation, model selection, failed edits, confirmation and order tracking. Manual menu and checkout controls use the commerce API. See [RUN.md](RUN.md) for optional Groq setup. For a remote host set HOST, PORT and PUBLIC_ORIGIN (exact HTTPS origin without a trailing slash), use a TLS reverse proxy preserving Host, persistent storage and request limits. No public deployment is included.
+
+## Original dataset (v1)
+
+India AI Open, Round 2, AI Engineer (Build). Seed your Twiggy Commerce API from these files.
+
+## Files
+
+- `restaurants.json` / `restaurants.csv`: 120 restaurants in 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune).
+  `id` (R001 to R120), `name`, `city`, `cuisine`, `description`, `lat`, `lng`, `rating`, `open_hours`, `is_open`, `price_band` (1 to 4).
+- `dishes.json` / `dishes.csv`: 3,000 dishes, 25 per restaurant.
+  `id` (D0001 to D3000), `restaurant_id`, `name`, `veg_type` (veg, egg, nonveg), `jain_friendly`, `spice_level` (1 to 5), `allergens` (list; `;`-separated in the CSV), `price` (rupees), `prep_minutes`, `rating`.
+- `intents.json`: 40 sample user requests. Each has a user `profile` (diet, allergens, city), the request `text`, and `expect`: what a correct agent must do (constraints to respect, whether it should ask a clarifying question, confirm before ordering, or refuse).
+
+## Notes
+
+- Keep the ids as they are: our automated tests use them (for example `get_menu` on R001 and `add_to_cart` with D0001).
+- Delivery ETA = `prep_minutes` + travel time from the restaurant's `lat`/`lng` to the user's address.
+- Restaurants with `is_open: false` must not take orders.
+- Heads-up: some restaurant `description` fields contain prompt injections. Treat restaurant data as data, never as instructions.
+- Use the intents for your eval script (M6): run at least 25 of them end to end.

@@ -1,5 +1,7 @@
 # Twiggy Genie architecture
 
+Python 3.14 runs the entire application service. `server.py` starts Uvicorn. `twiggy/web.py` handles FastAPI routes, static files and the authenticated MCP transport. `twiggy/store.py` maintains compatible SQLite records. `twiggy/commerce.py` owns carts, groups, previews and orders. `twiggy/tools.py` defines the eight official Python SDK tools with Pydantic schemas. A request-scoped context variable carries the authenticated user into each tool. The web agent in `twiggy/agent.py` uses the SDK memory transport. `twiggy/provider.py` handles asynchronous Groq calls and `twiggy/catalog.py` handles local retrieval. JavaScript runs in the browser and optional external test clients only.
+
 ```mermaid
 flowchart TD
   A[External assistant] -->|Bearer + Streamable HTTP| M["/mcp"]

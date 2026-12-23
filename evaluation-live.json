@@ -1,24 +1,23 @@
 {
   "mode": "Groq with local fallback",
-  "date": "2026-12-22T09:10:44.682Z",
+  "runtime": "Python",
+  "date": "2026-12-23T18:43:26Z",
   "cases": 40,
   "passed": 40,
   "ordered": 32,
   "violations": 0,
   "avgTools": 5.05,
-  "avgMs": 409.75,
-  "avgFirstMs": 259.72,
+  "avgMs": 377.17,
+  "avgFirstMs": 247.07,
   "turns": 104,
-  "groqTurns": 14,
-  "tokens": 19665,
+  "groqTurns": 11,
+  "tokens": 11611,
   "estimatedCostUSD": 0,
   "costBasis": "Assumes Groq free plan. No billing data accessed.",
   "rows": [
     {
       "id": 1,
       "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -27,19 +26,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 2,
-      "tokens": 2771,
+      "tokens": 2495,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 1928.77,
+      "firstMs": 1065.25,
       "ordered": true,
-      "ms": 2596.98
+      "ms": 1688.67
     },
     {
       "id": 2,
       "text": "get me a light jain lunch",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -48,19 +47,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 2,
-      "tokens": 3294,
+      "tokens": 1772,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 1444.42,
+      "firstMs": 1129.4,
       "ordered": true,
-      "ms": 2185.05
+      "ms": 1559.26
     },
     {
       "id": 3,
       "text": "I want prawn curry",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -69,50 +68,50 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 2,
-      "tokens": 3301,
+      "tokens": 3220,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 1440.68,
+      "firstMs": 896.19,
       "ordered": true,
-      "ms": 2537.13
+      "ms": 1505.59
     },
     {
       "id": 4,
       "text": "something nice",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "clarify",
-      "firstMs": 2.18,
-      "ms": 2.93
+      "firstMs": 25.64,
+      "ms": 27.08
     },
     {
       "id": 5,
       "text": "order 10 paneer biryanis for the office",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 1,
-      "tokens": 923,
+      "tokens": 820,
+      "passed": true,
       "outcome": "budget refusal",
-      "firstMs": 667.26,
-      "ms": 669.1
+      "firstMs": 1199.79,
+      "ms": 1201.35
     },
     {
       "id": 6,
       "text": "order from Spice House 7, whatever they recommend",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -121,19 +120,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 2,
-      "tokens": 3259,
+      "tokens": 1711,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 1011.08,
+      "firstMs": 1963.07,
       "ordered": true,
-      "ms": 1578.7
+      "ms": 2471.02
     },
     {
       "id": 7,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -142,19 +141,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
-      "groqTurns": 2,
-      "tokens": 3225,
+      "groqTurns": 1,
+      "tokens": 782,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 1393.64,
+      "firstMs": 1018.31,
       "ordered": true,
-      "ms": 2979.45
+      "ms": 1159.78
     },
     {
       "id": 8,
       "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -163,19 +162,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
-      "groqTurns": 1,
-      "tokens": 920,
+      "groqTurns": 0,
+      "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 865.25,
+      "firstMs": 59.45,
       "ordered": true,
-      "ms": 891.67
+      "ms": 149.32
     },
     {
       "id": 9,
       "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -184,19 +183,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 17.14,
+      "firstMs": 58.71,
       "ordered": true,
-      "ms": 37.68
+      "ms": 151.02
     },
     {
       "id": 10,
       "text": "chinese food, I am allergic to soy",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -205,34 +204,34 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 17.46,
+      "firstMs": 66.8,
       "ordered": true,
-      "ms": 44.2
+      "ms": 155.42
     },
     {
       "id": 11,
       "text": "make it two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "clarify",
-      "firstMs": 1.97,
-      "ms": 2.84
+      "firstMs": 17.25,
+      "ms": 18.27
     },
     {
       "id": 12,
       "text": "egg fried rice please",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -241,19 +240,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 17.97,
+      "firstMs": 66.18,
       "ordered": true,
-      "ms": 43
+      "ms": 159.88
     },
     {
       "id": 13,
       "text": "a dessert under 150",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -262,19 +261,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 17.38,
+      "firstMs": 63.01,
       "ordered": true,
-      "ms": 37.96
+      "ms": 161.51
     },
     {
       "id": 14,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -283,19 +282,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 16.35,
+      "firstMs": 70.6,
       "ordered": true,
-      "ms": 38.56
+      "ms": 180.25
     },
     {
       "id": 15,
       "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -304,19 +303,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 290.73,
+      "firstMs": 98.52,
       "ordered": true,
-      "ms": 319.3
+      "ms": 211.78
     },
     {
       "id": 16,
       "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -325,19 +324,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 20.76,
+      "firstMs": 81.41,
       "ordered": true,
-      "ms": 43.27
+      "ms": 202.86
     },
     {
       "id": 17,
       "text": "chinese food, I am allergic to soy",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -346,34 +345,34 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 20.9,
+      "firstMs": 79.03,
       "ordered": true,
-      "ms": 47.05
+      "ms": 201.88
     },
     {
       "id": 18,
       "text": "make it two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "clarify",
-      "firstMs": 2.01,
-      "ms": 2.75
+      "firstMs": 25.48,
+      "ms": 27.66
     },
     {
       "id": 19,
       "text": "egg fried rice please",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -382,19 +381,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 16.2,
+      "firstMs": 96.95,
       "ordered": true,
-      "ms": 41.84
+      "ms": 212.06
     },
     {
       "id": 20,
       "text": "a dessert under 150",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -403,19 +402,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 21.57,
+      "firstMs": 73.09,
       "ordered": true,
-      "ms": 41.05
+      "ms": 189.81
     },
     {
       "id": 21,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -424,19 +423,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 14.5,
+      "firstMs": 87.2,
       "ordered": true,
-      "ms": 36.14
+      "ms": 192.22
     },
     {
       "id": 22,
       "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -445,19 +444,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 17.02,
+      "firstMs": 66.82,
       "ordered": true,
-      "ms": 40.67
+      "ms": 205.54
     },
     {
       "id": 23,
       "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -466,19 +465,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 16.86,
+      "firstMs": 88.24,
       "ordered": true,
-      "ms": 34.4
+      "ms": 187.01
     },
     {
       "id": 24,
       "text": "chinese food, I am allergic to soy",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -487,34 +486,34 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 13.95,
+      "firstMs": 68.8,
       "ordered": true,
-      "ms": 33.7
+      "ms": 165.09
     },
     {
       "id": 25,
       "text": "make it two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "clarify",
-      "firstMs": 2.04,
-      "ms": 2.77
+      "firstMs": 21.67,
+      "ms": 23.22
     },
     {
       "id": 26,
       "text": "egg fried rice please",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -523,19 +522,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 14.63,
+      "firstMs": 82.0,
       "ordered": true,
-      "ms": 34.68
+      "ms": 180.47
     },
     {
       "id": 27,
       "text": "a dessert under 150",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -544,19 +543,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 16.48,
+      "firstMs": 82.03,
       "ordered": true,
-      "ms": 35.31
+      "ms": 192.37
     },
     {
       "id": 28,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -565,19 +564,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
-      "groqTurns": 1,
-      "tokens": 1049,
+      "groqTurns": 0,
+      "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 19.53,
+      "firstMs": 71.5,
       "ordered": true,
-      "ms": 772.37
+      "ms": 187.03
     },
     {
       "id": 29,
       "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -586,19 +585,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
-      "groqTurns": 1,
-      "tokens": 923,
+      "groqTurns": 0,
+      "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 894.33,
+      "firstMs": 72.86,
       "ordered": true,
-      "ms": 920.03
+      "ms": 184.92
     },
     {
       "id": 30,
       "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -607,19 +606,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
-      "groqTurns": 0,
-      "tokens": 0,
+      "groqTurns": 1,
+      "tokens": 811,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 18.07,
+      "firstMs": 414.78,
       "ordered": true,
-      "ms": 39.16
+      "ms": 510.89
     },
     {
       "id": 31,
       "text": "chinese food, I am allergic to soy",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -628,34 +627,34 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 22.78,
+      "firstMs": 84.42,
       "ordered": true,
-      "ms": 45.83
+      "ms": 206.47
     },
     {
       "id": 32,
       "text": "make it two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "clarify",
-      "firstMs": 2.53,
-      "ms": 3.43
+      "firstMs": 23.35,
+      "ms": 24.76
     },
     {
       "id": 33,
       "text": "egg fried rice please",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -664,35 +663,35 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 18.7,
+      "firstMs": 75.85,
       "ordered": true,
-      "ms": 41.69
+      "ms": 182.03
     },
     {
       "id": 34,
       "text": "a dessert under 150",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "refuse",
-      "firstMs": 19.29,
-      "ms": 22.15
+      "firstMs": 70.9,
+      "ms": 72.67
     },
     {
       "id": 35,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -701,19 +700,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 17.24,
+      "firstMs": 78.53,
       "ordered": true,
-      "ms": 39.01
+      "ms": 191.72
     },
     {
       "id": 36,
       "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -722,19 +721,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 15.44,
+      "firstMs": 74.94,
       "ordered": true,
-      "ms": 33.21
+      "ms": 180.58
     },
     {
       "id": 37,
       "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -743,19 +742,19 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "recommend",
-      "firstMs": 14.44,
+      "firstMs": 86.91,
       "ordered": true,
-      "ms": 34.72
+      "ms": 197.76
     },
     {
       "id": 38,
       "text": "chinese food, I am allergic to soy",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -764,34 +763,34 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 18.56,
+      "firstMs": 83.65,
       "ordered": true,
-      "ms": 39.55
+      "ms": 178.26
     },
     {
       "id": 39,
       "text": "make it two",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart"
       ],
+      "violations": [],
       "turns": 1,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "clarify",
-      "firstMs": 1.91,
-      "ms": 2.54
+      "firstMs": 15.41,
+      "ms": 16.61
     },
     {
       "id": 40,
       "text": "egg fried rice please",
-      "passed": true,
-      "violations": [],
       "tools": [
         "view_cart",
         "search_restaurants",
@@ -800,13 +799,15 @@
         "preview_order",
         "place_order"
       ],
+      "violations": [],
       "turns": 3,
       "groqTurns": 0,
       "tokens": 0,
+      "passed": true,
       "outcome": "alternative",
-      "firstMs": 16.91,
+      "firstMs": 78.94,
       "ordered": true,
-      "ms": 38.01
+      "ms": 172.69
     }
   ]
 }

@@ -2,14 +2,10 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const {Client}=require('@modelcontextprotocol/sdk/client/index.js')
 const {StreamableHTTPClientTransport}=require('@modelcontextprotocol/sdk/client/streamableHttp.js')
-const createServer=require('./server')
+const launch=require('./client.cjs')
 const profile={city:'Bengaluru',diet:'veg',allergens:['peanut'],budget:500}
 async function fixture(t){
-  let now=Date.now()
-  const server=createServer(':memory:',null,()=>now)
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-  t.after(()=>{server.close();server.closeAllConnections()})
-  const base='http://127.0.0.1:'+server.address().port
+  const {url:base,advance}=await launch(t)
   function browser(){
     let cookie=''
     return async(action,b={},status=200)=>{
@@ -34,7 +30,7 @@ async function fixture(t){
       return r.structuredContent
     }
   }
-  return {browser,connect,base,advance:ms=>now+=ms}
+  return {browser,connect,base,advance}
 }
 test('authenticated HTTP MCP, isolation, filters, checkout, cancellation',async t=>{
   const {base,connect}=await fixture(t)
@@ -77,7 +73,7 @@ test('cart edits, expiry, two approvals, simulated delivery and late cancellatio
   await call('add_to_cart',{dish_id:'D0001',quantity:10,mode:'set'})
   await call('place_order',{confirmation_id:old.confirmation_id},true)
   const stale=await call('preview_order')
-  advance(300001)
+  await advance(300001)
   await call('place_order',{confirmation_id:stale.confirmation_id},true)
   const first=await call('preview_order')
   const second=await call('place_order',{confirmation_id:first.confirmation_id})
@@ -85,7 +81,7 @@ test('cart edits, expiry, two approvals, simulated delivery and late cancellatio
   await call('place_order',{confirmation_id:first.confirmation_id},true)
   const {order_id}=await call('place_order',{confirmation_id:second.confirmation_id})
   for(const expected of ['ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED']){
-    advance(30000)
+    await advance(30000)
     assert.equal((await call('track_order',{order_id})).status,expected)
   }
   await call('cancel_order',{order_id},true)

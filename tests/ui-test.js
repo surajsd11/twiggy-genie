@@ -1,9 +1,9 @@
 const {JSDOM}=require('jsdom')
 const assert=require('node:assert/strict')
-const createServer=require('./server')
-const server=createServer(':memory:')
+const launch=require('./client.cjs')
+let url
 async function run(){
- const url='http://127.0.0.1:'+server.address().port
+
  let cookie=''
  const dom=await JSDOM.fromURL(url,{
   resources:'usable',runScripts:'dangerously',
@@ -68,4 +68,4 @@ async function run(){
   console.log('UI flow passed')
  }finally{dom.window.close()}
 }
-server.listen(0,'127.0.0.1',()=>run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close()))
+launch().then(async fixture=>{url=fixture.url;try{await run()}finally{fixture.close()}}).catch(e=>{console.error(e);process.exitCode=1})

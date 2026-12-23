@@ -1,10 +1,11 @@
-FROM node:24-bookworm-slim
+FROM python:3.14-slim
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev --ignore-scripts && mkdir -p /data && chown node:node /data
-COPY *.js dishes.json restaurants.json evaluation*.json ./
+COPY requirements.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt && mkdir /data && chown 1000:1000 /data
+COPY server.py dishes.json restaurants.json evaluation*.json ./
+COPY twiggy/ ./twiggy/
 COPY public/ ./public/
-ENV HOST=0.0.0.0 PORT=4173 DB_PATH=/data/twiggy.db
-USER node
+ENV HOST=0.0.0.0 PORT=4173 DB_PATH=/data/twiggy.db PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+USER 1000:1000
 EXPOSE 4173
-CMD ["node","server.js"]
+CMD ["python","server.py"]

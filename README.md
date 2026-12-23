@@ -1,6 +1,14 @@
 # Twiggy Genie
 
-Run `npm ci` and `npm start` with Node 24. Open [the web app](http://127.0.0.1:4173/) and select **Sign in → Create an account** to save a guest bag. Under **Preferences**, set a delivery address, city, coordinates, budget, diet and allergens. Use fictional addresses. All orders and deliveries are simulations.
+The backend, Groq agent, local search, evaluation and eight MCP tools run on Python 3.14. The browser uses plain HTML, CSS and JavaScript. No Node.js server or frontend build is required.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe server.py
+```
+
+On Linux or macOS, use `.venv/bin/python` instead. The examples below assume the virtual environment is activated. Open [the web app](http://127.0.0.1:4173/) and select **Sign in → Create an account** to save a guest bag. Under **Preferences**, set a delivery address, city, coordinates, budget, diet and allergens. Use fictional addresses. All orders and deliveries are simulations.
 
 ## Recorded agent evaluation
 
@@ -10,13 +18,13 @@ Run `npm ci` and `npm start` with Node 24. Open [the web app](http://127.0.0.1:4
 | Detected constraint violations | 0 | 0 |
 | Simulated orders | 32 | 32 |
 | Mean MCP calls per task | 5.05 | 5.05 |
-| Mean first reply | 259.72 ms | 4.11 ms |
-| Mean complete task | 409.75 ms | 12.53 ms |
-| Groq planning turns | 14/104 | 0/104 |
-| Tokens reported on successful calls | 19,665 | 0 |
+| Mean first reply | 247.07 ms | 65.69 ms |
+| Mean complete task | 377.17 ms | 150.15 ms |
+| Groq planning turns | 11/104 | 0/104 |
+| Tokens reported on successful calls | 11,611 | 0 |
 | Estimated inference cost | $0 assuming free plan | $0 |
 
-Run `npm run eval` offline or `npm run eval:live` with a private Groq key. Each starts an isolated in-memory server. The live run consumes quota and can fall back. The other 90 turns include automatic rule handling, explicit confirmation and fallback. Cost is an estimate, not a billing measurement. The [live report](evaluation-live.json) and [offline report](evaluation.json) are snapshots of individual runs. Open [/results.html](http://127.0.0.1:4173/results.html) while the server runs to inspect each trace.
+Run `python evaluate.py` offline or `python evaluate.py --live` with a private Groq key. Each exercises the FastAPI app via HTTPX ASGI transport with isolated in-memory SQLite. The live run consumes quota and can fall back. The other 93 turns include automatic rule handling, explicit confirmation and fallback. Cost is an estimate, not a billing measurement. The [live report](evaluation-live.json) and [offline report](evaluation.json) are snapshots of individual runs. Open [/results.html](http://127.0.0.1:4173/results.html) while the server runs to inspect each trace.
 
 The harness submits all 40 supplied requests using fresh profiles through the streaming agent and SDK tools. For recommendations, a scripted user explicitly chooses the first displayed option, including labelled alternatives, verifies a preview, and approves. Tests inspect source IDs, availability, dietary labels, allergens, prices, selected quantities, timing for the first scenario and order totals. Six cases ask a question and two refuse. The over-budget Pune request cannot reach high-value checkout. Separate integration tests exercise a valid ₹3,430 bag. These figures measure the included assertions, not hidden tasks, general accuracy or an independently judged score.
 
@@ -74,20 +82,20 @@ The web chat sends POST requests to `/api/agent` and consumes newline-delimited 
 
 ## Verification and scope
 
-Run `npm test` for the local intent suite, DOM checkout, mock Groq tests, account checks, SDK integration and Inspector CLI. Use `npm run test:inspector` to run the real client check alone. It launches an isolated local server, obtains a disposable test credential, lists the tools and reads an empty cart.
+Run `python -m pip install -r requirements-dev.txt` and `python -m pytest -q` for provider, account compatibility and Python agent tests. Optional Node 24 client checks use `npm ci` and `npm test` for HTTP regression, browser DOM, account checks, external SDK and Inspector CLI. Use `npm run test:inspector` for the real client check alone. It launches an isolated Python server, obtains a disposable test credential, lists the tools and reads an empty cart.
 
 The 40 sample checks exercise local HTTP logic. They do not measure live agent success, cost, tool usage or latency. Agent tests separately exercise the MCP conversation, model selection, failed edits, confirmation and order tracking. Manual menu and checkout controls use the commerce API. See [RUN.md](RUN.md) for optional Groq setup. For a remote host set HOST, PORT and PUBLIC_ORIGIN (exact HTTPS origin without a trailing slash), use a TLS reverse proxy preserving Host, persistent storage and request limits. No public deployment is included.
 
 ## Original dataset (v1)
 
-India AI Open, Round 2, AI Engineer (Build). Seed your Twiggy Commerce API from these files.
+India AI Open, Round 2, AI Engineer (Build). The commerce API uses the supplied JSON files.
 
 ## Files
 
-- `restaurants.json` / `restaurants.csv`: 120 restaurants in 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune).
+- `restaurants.json`: 120 restaurants in 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune).
   `id` (R001 to R120), `name`, `city`, `cuisine`, `description`, `lat`, `lng`, `rating`, `open_hours`, `is_open`, `price_band` (1 to 4).
-- `dishes.json` / `dishes.csv`: 3,000 dishes, 25 per restaurant.
-  `id` (D0001 to D3000), `restaurant_id`, `name`, `veg_type` (veg, egg, nonveg), `jain_friendly`, `spice_level` (1 to 5), `allergens` (list; `;`-separated in the CSV), `price` (rupees), `prep_minutes`, `rating`.
+- `dishes.json`: 3,000 dishes, 25 per restaurant.
+  `id` (D0001 to D3000), `restaurant_id`, `name`, `veg_type` (veg, egg, nonveg), `jain_friendly`, `spice_level` (1 to 5), `allergens` (list), `price` (rupees), `prep_minutes`, `rating`.
 - `intents.json`: 40 sample user requests. Each has a user `profile` (diet, allergens, city), the request `text`, and `expect`: what a correct agent must do (constraints to respect, whether it should ask a clarifying question, confirm before ordering, or refuse).
 
 ## Notes

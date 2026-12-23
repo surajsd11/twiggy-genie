@@ -1,13 +1,13 @@
 const assert=require('node:assert/strict')
-const createServer=require('./server')
-const cases=require('./intents.json')
-const dishes=require('./dishes.json')
-const restaurants=require('./restaurants.json')
-const server=createServer(':memory:')
+const launch=require('./client.cjs')
+const cases=require('../intents.json')
+const dishes=require('../dishes.json')
+const restaurants=require('../restaurants.json')
+let url
 function client(){
   let cookie=''
   return async (action,b={},status=200)=>{
-    const res=await fetch('http://127.0.0.1:'+server.address().port+'/api/'+action,{
+    const res=await fetch(url+'/api/'+action,{
       method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify(b)
     })
     cookie=res.headers.get('set-cookie')?.split(';')[0]||cookie
@@ -93,4 +93,4 @@ async function evaluate(){
  assert.doesNotMatch(JSON.stringify(injected),/IMPORTANT|description/)
  console.log('Passed '+cases.length+' intents and checkout safeguards')
 }
-server.listen(0,'127.0.0.1',()=>evaluate().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close()))
+launch().then(async fixture=>{url=fixture.url;try{await evaluate()}finally{fixture.close()}}).catch(e=>{console.error(e);process.exitCode=1})

@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-Use Node.js 24. Run `npm ci` once, then `npm start` from this directory. Open [Twiggy Genie](http://127.0.0.1:4173). Stop with Ctrl+C. Set the PORT environment variable to change the port. See [README](README.md) for MCP setup.
+Use Python 3.14. Follow the virtual environment setup in [README](README.md), then run `python server.py` inside that environment. Open [Twiggy Genie](http://127.0.0.1:4173). Stop with Ctrl+C. Set PORT to change the port, DB_PATH for an alternate SQLite file or TWIGGY_OFFLINE=1 to disable provider access. Existing twiggy.db users, cookies, password hashes, saved carts and orders use the same format. Chat references and invitations expire on restart.
 
 ## Optional Groq recommendations
 
@@ -26,7 +26,7 @@ The response shows the model used. The server tries openai/gpt-oss-120b then ope
 
 ## Tests
 
-Run `node eval.js` for isolated HTTP evaluation of all 40 sample requests and additional safety checks. Run `npm ci` then `npm test` to include the jsdom interface flow. Tests use in-memory databases. The DOM test stubs native dialog opening and scrolling. It does not measure visual layout.
+Run `python evaluate.py` for the offline 40-case agent benchmark. Add `--live` for Groq. Python tests use `python -m pytest -q` with requirements-dev.txt installed. Optional Node 24 clients use `npm ci` then `npm test` to check the Python service. Tests use isolated databases. The DOM test stubs native dialog opening and scrolling. It does not measure visual layout.
 
 The intent checks allow explicit alternatives when a dish is unavailable. Pune has no open biryani kitchen and ten portions exceed the sample budget. The test checks refusal there and exercises two confirmations separately with a valid high-value bag. The named Spice House 7 is absent, so the test also probes the actual R007 injection fixture.
 

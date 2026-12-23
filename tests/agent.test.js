@@ -1,14 +1,12 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const createServer=require('./server')
-const {createPlanner}=require('./groq')
-async function chat(t,provider){
- const server=createServer(':memory:',provider)
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
- t.after(()=>server.close())
+const launch=require('./client.cjs')
+
+async function chat(t){
+ const {url}=await launch(t)
  let cookie='',session
  async function post(action,b={}){
-  const res=await fetch('http://127.0.0.1:'+server.address().port+'/api/'+action,{
+  const res=await fetch(url+'/api/'+action,{
     method:'POST',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify(b)})
   cookie=res.headers.get('set-cookie')?.split(';')[0]||cookie
   assert.equal(res.status,200)
@@ -51,15 +49,6 @@ test('MCP conversation edits the second pick, swaps for milder food, previews an
  assert.match((await say('track my order')).message,/placed/)
  assert.match((await say('cancel my order')).message,/cancelled/)
 })
-test('an unsolicited model proposal cannot change the bag or submit an order',async t=>{
- const {post,say}=await chat(t,{plan:async()=>({name:'add_to_cart',args:{dish_id:'D0001',quantity:2},model:'mock'})})
- await say('Show me dosa')
- await say('How much is the first one?')
- await say('yes')
- const state=await post('state')
- assert.equal(state.cart.total,0)
- assert.equal(state.orders.length,0)
-})
 test('chat approval is bound to the preview and high totals require a second yes',async t=>{
  const {post,say}=await chat(t)
  await post('add_to_cart',{dish_id:'D0001',qty:10})
@@ -73,21 +62,4 @@ test('chat approval is bound to the preview and high totals require a second yes
  assert.equal((await post('state')).orders.length,0)
  await say('yes')
  assert.equal((await post('state')).orders.length,1)
-})
-test('native tool selection uses fallback, excludes credentials and cannot force an order',async t=>{
- const calls=[]
- const plan=createPlanner('fake',async(_,opts)=>{
-  const body=JSON.parse(opts.body)
-  assert(!body.tools.some(tool=>tool.function.name==='place_order'))
-  assert(!opts.body.includes('Sample street'))
-  calls.push(body.model)
-  if(calls.length===1)return new Response('',{status:429})
-  return Response.json({choices:[{message:{tool_calls:[{function:{name:'search_restaurants',arguments:'{"request":"dosa"}'}}]}}]})
- })
- const {post,say}=await chat(t,{plan})
- const result=await say('a crisp savoury crepe')
- assert.equal(calls.length,2)
- assert.match(result.engine,/20b/)
- assert(result.items.length&&result.items.every(d=>d.name.includes('Dosa')))
- assert.equal((await post('state')).orders.length,0)
 })

@@ -1,12 +1,9 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const createServer=require('./server')
+const launch=require('./client.cjs')
 async function fixture(t){
- let time=Date.now()
- const s=createServer(':memory:',null,()=>time)
- await new Promise(resolve=>s.listen(0,'127.0.0.1',resolve))
- t.after(()=>{s.close();s.closeAllConnections()})
- const url='http://127.0.0.1:'+s.address().port+'/api/'
+ const {url:base,advance}=await launch(t)
+ const url=base+'/api/'
  function user(){
   let cookie='',session
   const post=async(action,b={},code=200)=>{
@@ -20,7 +17,7 @@ async function fixture(t){
   }
   return {post,say:text=>post('agent',{text,session}),events:()=>fetch(url+'events',{headers:{cookie},signal:AbortSignal.timeout(9000)})}
  }
- return {user,advance:ms=>time+=ms}
+ return {user,advance}
 }
 test('group contributions respect both diets, hide private data and invalidate checkout',async t=>{
  const {user,advance}=await fixture(t)
@@ -40,7 +37,7 @@ test('group contributions respect both diets, hide private data and invalidate c
  await host.post('group/stop')
  await friend.post('group/view',{token},400)
  const replacement=await host.post('group/create')
- advance(1800001)
+ await advance(1800001)
  await friend.post('group/view',{token:replacement.token},400)
 })
 test('Hinglish, past-order suggestion and live SSE order transitions',async t=>{
@@ -59,7 +56,7 @@ test('Hinglish, past-order suggestion and live SSE order transitions',async t=>{
  const reader=stream.body.getReader()
  const read=async()=>new TextDecoder().decode((await reader.read()).value)
  assert.match(await read(),/PLACED/)
- advance(31000)
+ await advance(31000)
  assert.match(await read(),/ACCEPTED/)
  await reader.cancel()
 })

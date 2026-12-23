@@ -1,5 +1,23 @@
 # Twiggy Genie
 
+[Open the live app](https://twiggy-genie-9k1a.onrender.com/) · [Evaluation traces](https://twiggy-genie-9k1a.onrender.com/results.html) · [Source deployed on 24 Dec 2026](https://github.com/surajsd11/twiggy-genie/tree/814252f)
+
+**Remote MCP** — `https://twiggy-genie-9k1a.onrender.com/mcp`. Use the test token instructions below. Render Free can take 50 seconds or more to wake up. Open the app first and wait for the menu. The free instance has temporary storage, so use only simulated details.
+
+## Test access and feature status
+
+Try the menu and chat as a guest. To test account isolation, select **Sign in → Create an account** with a unique fictional email such as `tester-<unique-number>@example.com` and a disposable password of 10–128 characters. Sign out and back in with the same details. Each tester gets a separate cart. No shared password is published.
+
+On 24 Dec 2026 the public deployment passed MCP Inspector discovery of eight tools and an authenticated order test covering filters, user isolation, preview, confirmation, tracking and cancellation. Orders and delivery are simulated. The initial deployment uses local recommendation rules. Groq ranking requires a private server setting. The hybrid results below were recorded separately with Groq enabled.
+
+## AI usage log
+
+| Stage | Assistance from OpenAI Codex |
+|---|---|
+| Initial build | Generated the commerce service, MCP tools, chat interface, safety checks and evaluation harness from the assignment brief. |
+| Python migration | Ported the server and agent to Python, adapted the tests, implemented Groq fallback and ran local checks. |
+| Deployment | Prepared Docker and GitHub Actions, published the code, configured Render Free, ran public MCP checks and updated documentation. |
+
 The backend, Groq agent, local search, evaluation and eight MCP tools run on Python 3.14. The browser uses plain HTML, CSS and JavaScript. No Node.js server or frontend build is required.
 
 ```powershell
@@ -48,12 +66,12 @@ The [Render blueprint](render.yaml) requests one free web service. [Deploy on Re
 
 ## Connect an MCP client
 
-Use Streamable HTTP at `http://127.0.0.1:4173/mcp`. Send `Authorization: Bearer <token>` on every request. The stateless server accepts JSON POST requests. Configure your client to accept both application/json and text/event-stream. Use **Account → Generate new token** for your own cart. Generating a replacement immediately revokes the previous MCP token. Tokens expire after 24 hours. Never share a personal bearer token.
+Use the public Streamable HTTP endpoint above or `http://127.0.0.1:4173/mcp` locally. For local token requests, set `$base` to `http://127.0.0.1:4173`. Send `Authorization: Bearer <token>` on every request. The stateless server accepts JSON POST requests. Configure your client to accept both application/json and text/event-stream. Use **Account → Generate new token** for your own cart. Generating a replacement immediately revokes the previous MCP token. Tokens expire after 24 hours. Never share a personal bearer token.
 
 Each POST to `/api/eval/token` creates an independent test user. In PowerShell run
 
 ```powershell
-$base = 'http://127.0.0.1:4173'
+$base = 'https://twiggy-genie-9k1a.onrender.com'
 $body = '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 $result = Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType 'application/json' -Body $body
 $headers = @{Authorization = "Bearer $($result.token)"}
@@ -84,7 +102,7 @@ The web chat sends POST requests to `/api/agent` and consumes newline-delimited 
 
 Run `python -m pip install -r requirements-dev.txt` and `python -m pytest -q` for provider, account compatibility and Python agent tests. Optional Node 24 client checks use `npm ci` and `npm test` for HTTP regression, browser DOM, account checks, external SDK and Inspector CLI. Use `npm run test:inspector` for the real client check alone. It launches an isolated Python server, obtains a disposable test credential, lists the tools and reads an empty cart.
 
-The 40 sample checks exercise local HTTP logic. They do not measure live agent success, cost, tool usage or latency. Agent tests separately exercise the MCP conversation, model selection, failed edits, confirmation and order tracking. Manual menu and checkout controls use the commerce API. See [RUN.md](RUN.md) for optional Groq setup. For a remote host set HOST, PORT and PUBLIC_ORIGIN (exact HTTPS origin without a trailing slash), use a TLS reverse proxy preserving Host, persistent storage and request limits. No public deployment is included.
+The 40 sample checks exercise local HTTP logic. They do not measure live agent success, cost, tool usage or latency. Agent tests separately exercise the MCP conversation, model selection, failed edits, confirmation and order tracking. Manual menu and checkout controls use the commerce API. See [RUN.md](RUN.md) for optional Groq setup. For a remote host set HOST, PORT and PUBLIC_ORIGIN (exact HTTPS origin without a trailing slash), use a TLS reverse proxy preserving Host, persistent storage and request limits.
 
 ## Original dataset (v1)
 

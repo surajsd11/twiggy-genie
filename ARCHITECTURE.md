@@ -1,6 +1,6 @@
 # Twiggy Genie architecture
 
-Python 3.14 runs the entire application service. `server.py` starts Uvicorn. `twiggy/web.py` handles FastAPI routes, static files and the authenticated MCP transport. `twiggy/store.py` maintains compatible SQLite records. `twiggy/commerce.py` owns carts, groups, previews and orders. `twiggy/tools.py` defines the eight official Python SDK tools with Pydantic schemas. A request-scoped context variable carries the authenticated user into each tool. The web agent in `twiggy/agent.py` uses the SDK memory transport. `twiggy/provider.py` handles asynchronous Groq calls and `twiggy/catalog.py` handles local retrieval. JavaScript runs in the browser and optional external test clients only.
+Python 3.14 runs the entire application service. `server.py` starts Uvicorn. `twiggy/web.py` handles FastAPI routes, static files and the authenticated MCP transport. `twiggy/store.py` maintains compatible SQLite and PostgreSQL records. `twiggy/commerce.py` owns carts, groups, previews and orders. `twiggy/tools.py` defines the eight official Python SDK tools with Pydantic schemas. A request-scoped context variable carries the authenticated user into each tool. The web agent in `twiggy/agent.py` uses the SDK memory transport. `twiggy/provider.py` handles asynchronous Groq calls and `twiggy/catalog.py` handles local retrieval. JavaScript runs in the browser and optional external test clients only.
 
 ```mermaid
 flowchart TD
@@ -11,7 +11,7 @@ flowchart TD
   M --> T
   B -->|Menu and manual checkout| D[Commerce service]
   T --> D
-  D --> S[(SQLite users and credentials)]
+  D --> S[(PostgreSQL or local SQLite)]
   D --> F[Restaurant and dish JSON]
   D -->|Order progress and cart via SSE| B
 ```
@@ -28,9 +28,9 @@ The web stream emits tool progress, response fragments and bag updates. Order st
 
 ## Confirmation boundary
 
-A SQLite immediate transaction rereads one user's state for each tool, validates quantities, one kitchen, open status, city, diet, allergens and total, and commits only on success. Replacement runs inside that transaction. A preview generates a random ID tied to that user's pending bag and address. Edits invalidate it. Placement consumes it within five minutes. Above ₹2,000 a different ID replaces the first and requires another approval. Genie retains that ID server-side and only submits it for an affirmative turn after a preview. External clients must collect consent before supplying an ID. Possession of a preview ID alone cannot prove human consent outside the web app.
+A PostgreSQL transaction with `SELECT FOR UPDATE` or a SQLite immediate transaction rereads one user's state for each tool, validates quantities, one kitchen, open status, city, diet, allergens and total, and commits only on success. Replacement runs inside that transaction. A preview generates a random ID tied to that user's pending bag and address. Edits invalidate it. Placement consumes it within five minutes. Above ₹2,000 a different ID replaces the first and requires another approval. Genie retains that ID server-side and only submits it for an affirmative turn after a preview. External clients must collect consent before supplying an ID. Possession of a preview ID alone cannot prove human consent outside the web app.
 
 ## Deployment limits
 
-Run one process with one SQLite file. Chat references, cooldowns and group invites are in memory and reset on restart. Mount a persistent /data volume for durable Docker use. A free deployment with ephemeral storage is suitable for synthetic demos only. Do not use real addresses or reused passwords. Add persistent database storage, managed secrets, request limits at ingress, retention controls and monitoring before production use. Voice features depend on browser support and may use the browser vendor's speech services.
+Run one process. With DATABASE_URL, a pool opens up to four PostgreSQL connections on demand. Each transaction holds one connection until commit or rollback. Profiles, carts and orders live in users.data, password hashes in users.password and token digests in credentials. PostgreSQL uses BYTEA for password hashes and BIGINT for millisecond expiries. Chat references, cooldowns and group invites are in memory and reset on restart. For SQLite only, mount a persistent /data volume for durable Docker use. A free deployment with ephemeral storage is suitable for synthetic demos only. Do not use real addresses or reused passwords. Add managed secrets, request limits at ingress, retention controls and monitoring before production use. Voice features depend on browser support and may use the browser vendor's speech services.
 

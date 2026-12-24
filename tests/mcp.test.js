@@ -89,7 +89,7 @@ test('cart edits, expiry, two approvals, simulated delivery and late cancellatio
 test('web signup, login, logout, saved profile, shared cart and revocation',async t=>{
   const {browser,connect}=await fixture(t)
   const user=browser()
-  const form={email:'test@example.test',password:'testing only 123'}
+  const form={email:'test-'+require('node:crypto').randomUUID()+'@example.test',password:'testing only 123'}
   await user('mcp/token',{},401)
   await user('signup',form)
   await user('profile',{profile:{...profile,address:'Test street 12'}})

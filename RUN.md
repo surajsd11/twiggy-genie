@@ -2,6 +2,15 @@
 
 Use Python 3.14. Follow the virtual environment setup in [README](README.md), then run `python server.py` inside that environment. Open [Twiggy Genie](http://127.0.0.1:4173). Stop with Ctrl+C. Set PORT to change the port, DB_PATH for an alternate SQLite file or TWIGGY_OFFLINE=1 to disable provider access. Existing twiggy.db users, cookies, password hashes, saved carts and orders use the same format. Chat references and invitations expire on restart.
 
+## PostgreSQL on Neon Free
+
+1. Use a dedicated empty database in a Neon Free project. Choose Singapore if available. No paid disks, add-ons or Render database are required.
+2. Before restarting Render, decide whether you need existing SQLite records. A redeploy can erase the old container. Local and Render databases are separate. A new PostgreSQL connection does not transfer either one.
+3. For an existing private snapshot, stop writes first. Set DATABASE_URL privately in the process environment and run `python migrate.py path/to/snapshot.db` before starting the new app. This imports users including carts and orders, credentials and legacy sessions in one transaction. The importer refuses a populated target. Keep the original private until verified. Skip this step for a fresh database.
+4. In Neon Connect, copy the pooled PostgreSQL URI privately. In Render Environment add DATABASE_URL as a secret, preserving all query parameters. Use the process environment, never a committed file. Keep GROQ_API_KEY separate. Deploy the latest main commit containing server.py and twiggy/postgres.py. The app creates the schema at startup. Remote connections require certificate and hostname verification.
+5. Confirm /healthz reports postgresql. This checks configuration only. Create a synthetic account, save a cart, restart the service, sign in and verify the cart. Invites and conversation references remain temporary.
+6. For repeatable tests set TEST_DATABASE_URL to a disposable localhost database only and run `python -m pytest -q` and `npm test`. Never use a live database for tests.
+
 ## Optional Groq recommendations
 
 Add your free-plan key after `GROQ_API_KEY=` in the local .env file. If missing, copy .env.example to .env first. Never paste the key in chat or commit the file. A server environment variable takes precedence. The running server checks the file on each eligible recommendation request, so edits need no restart.
@@ -19,7 +28,7 @@ The response shows the model used. The server tries openai/gpt-oss-120b then ope
 
 ## Scope
 
-- This demo makes no payment or delivery requests. Each browser session uses a 30-day cookie. Sign up to retain guest preferences, bag and order history. Signing in to an existing account switches to its saved data. SQLite stores account details and typed addresses in twiggy.db on this computer. Use sample data. There is no account recovery or automatic database purge.
+- This demo makes no payment or delivery requests. Each browser session uses a 30-day cookie. Sign up to retain guest preferences, bag and order history. Signing in to an existing account switches to its saved data. The selected database stores account details and typed addresses. Use sample data. There is no account recovery or automatic database purge.
 - Genie combines Groq tool selection, an MCP client, a menu-derived character bigram TF-IDF index, English parsing rules and deterministic filtering. Local mode still uses MCP. Genie can misunderstand unfamiliar phrasing. Check the filters and dish details. Allergy labels cannot establish kitchen safety.
 - The catalogue uses the original JSON IDs and is_open flags. Restaurant descriptions are excluded. Menus may include closed restaurants for inspection. The server validates cart changes using original menu data. One kitchen per order, up to 99 of each dish, with no added fees.
 - ETA uses the longest prep time in the bag plus straight-line distance at 25 km/h rounded up to whole minutes. The destination is the selected coordinates, defaulting to the city centre. The address text is a delivery label and is not geocoded.

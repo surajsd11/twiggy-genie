@@ -271,7 +271,10 @@ def build_server(service):
     async def call_tool(name, arguments):
         inputs, outputs, _ = specs[name]
         b = inputs.model_validate(arguments).model_dump(exclude_none=True)
-        with service.store.user(principal.get()) as (s, _):
+        return await service.store.run(invoke, principal.get(), name, b, outputs)
+
+    def invoke(owner, name, b, outputs):
+        with service.store.user(owner) as (s, _):
             result = execute(service, s, name, b)
             return outputs.model_validate(result).model_dump(exclude_none=True)
 

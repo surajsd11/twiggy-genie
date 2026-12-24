@@ -1,4 +1,4 @@
-"""Compatible SQLite storage. No network awaits inside a user transaction."""
+"""Shared account and cart transactions for SQLite and PostgreSQL."""
 
 import asyncio
 import hashlib
@@ -39,8 +39,16 @@ def fresh(p=None):
 
 
 class Store:
-    def __init__(self, path, clock=now):
+    def __init__(self, path, clock=now, *, database_url=None):
         self.clock = clock
+        self.attempts = {}
+        self.hash_slots = asyncio.Semaphore(2)
+        self.postgres = database_url is not None
+        if self.postgres:
+            from .postgres import Postgres
+
+            self.db = Postgres(database_url)
+            return
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
@@ -49,14 +57,19 @@ class Store:
   CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,salt TEXT,password BLOB,data TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS credentials(digest TEXT PRIMARY KEY,user_id TEXT REFERENCES users(id),kind TEXT,expires INTEGER);
   """)
-        self.attempts = {}
-        self.hash_slots = asyncio.Semaphore(2)
+
+    async def run(self, fn, *args):
+        if self.postgres:
+            return await asyncio.to_thread(fn, *args)
+        return fn(*args)
 
     def create(self, data, email=None, salt=None, key=None):
         owner = uid()
-        self.db.execute(
-            "INSERT INTO users VALUES(?,?,?,?,?)", (owner, email, salt, key, json.dumps(data))
+        inserted = self.db.execute(
+            "INSERT INTO users VALUES(?,?,?,?,?) ON CONFLICT(email) DO NOTHING",
+            (owner, email, salt, key, json.dumps(data)),
         )
+        check(inserted.rowcount == 1, "Email already registered")
         return owner
 
     def issue(self, owner, kind):
@@ -75,21 +88,33 @@ class Store:
         return row[0] if row else None
 
     @contextmanager
-    def user(self, owner):
+    def transaction(self):
+        if self.postgres:
+            with self.db.transaction():
+                yield
+            return
         self.db.execute("BEGIN IMMEDIATE")
         try:
-            row = self.db.execute("SELECT data,email FROM users WHERE id=?", (owner,)).fetchone()
-            check(row, "Sign in again", 401)
-            state = json.loads(row["data"])
-            before = json.dumps(state)
-            yield state, row["email"]
-            after = json.dumps(state)
-            if before != after:
-                self.db.execute("UPDATE users SET data=? WHERE id=?", (after, owner))
+            yield
             self.db.commit()
         except BaseException:
             self.db.rollback()
             raise
+
+    @contextmanager
+    def user(self, owner):
+        with self.transaction():
+            query = "SELECT data,email FROM users WHERE id=?"
+            if self.postgres:
+                query += " FOR UPDATE"
+            row = self.db.execute(query, (owner,)).fetchone()
+            check(row, "Sign in again", 401)
+            state = json.loads(row[0])
+            before = json.dumps(state)
+            yield state, row[1]
+            after = json.dumps(state)
+            if before != after:
+                self.db.execute("UPDATE users SET data=? WHERE id=?", (after, owner))
 
     def personal_token(self, owner):
         with self.user(owner) as (_, email):
@@ -98,7 +123,7 @@ class Store:
             return self.issue(owner, "mcp")
 
     async def browser(self, cookie, action, b):
-        owner = self.resolve(cookie, "web")
+        owner = await self.run(self.resolve, cookie, "web") if cookie else None
         if action in ("signup", "login"):
             email = b.get("email")
             check(
@@ -117,32 +142,27 @@ class Store:
             bucket = self.attempts.setdefault(email, [now + 60000, 0])
             bucket[1] += 1
             check(bucket[1] <= 8, "Try again in a minute", 429)
-            row = self.db.execute(
-                "SELECT id,password,salt FROM users WHERE email=?", (email,)
-            ).fetchone()
-            salt = row["salt"] if row else secrets.token_hex(16)
+            row = await self.run(self.account, email)
+            salt = row[2] if row else secrets.token_hex(16)
             async with self.hash_slots:
                 key = await asyncio.to_thread(derive, password, salt)
             if action == "login":
                 check(
-                    row and hmac.compare_digest(key, row["password"]),
+                    row and hmac.compare_digest(key, row[1]),
                     "Invalid email or password",
                     401,
                 )
-                owner = row["id"]
+                owner = row[0]
             else:
-                check(
-                    not self.db.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone(),
-                    "Email already registered",
-                )
+                check(not row, "Email already registered")
                 state = fresh()
                 if owner and self.resolve(cookie, "web") == owner:
                     with self.user(owner) as (guest, registered):
                         if not registered:
                             state = {**guest, "pending": None, "group": None}
-                owner = self.create(state, email, salt, key)
+                owner = await self.run(self.create, state, email, salt, key)
         elif action == "logout":
-            owner = self.create(fresh())
+            owner = await self.run(self.create, fresh())
         elif owner:
             return owner, None
         else:
@@ -151,8 +171,20 @@ class Store:
                 if len(cookie) == 36
                 else None
             )
-            owner = self.create(json.loads(legacy[0]) if legacy else fresh())
+            owner = await self.run(self.create, json.loads(legacy[0]) if legacy else fresh())
             if legacy:
                 self.db.execute("DELETE FROM sessions WHERE id=?", (cookie,))
-        self.db.execute("DELETE FROM credentials WHERE digest=? AND kind='web'", (digest(cookie),))
-        return owner, self.issue(owner, "web")
+        return owner, await self.run(self.rotate, owner, cookie)
+
+    def account(self, email):
+        return self.db.execute(
+            "SELECT id,password,salt FROM users WHERE email=?", (email,)
+        ).fetchone()
+
+    def rotate(self, owner, cookie):
+        with self.transaction():
+            if cookie:
+                self.db.execute(
+                    "DELETE FROM credentials WHERE digest=? AND kind='web'", (digest(cookie),)
+                )
+            return self.issue(owner, "web")

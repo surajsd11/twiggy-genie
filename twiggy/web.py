@@ -20,8 +20,8 @@ from .store import Store, fresh, now
 from .tools import Search, build_server, principal
 
 
-def create_app(path=":memory:", provider=None, clock=now):
-    store = Store(path, clock)
+def create_app(path=":memory:", provider=None, clock=now, *, database_url=None):
+    store = Store(path, clock, database_url=database_url)
     service = Commerce(store)
     server = build_server(service)
     agent = Agent(server, service, provider)
@@ -86,7 +86,7 @@ def create_app(path=":memory:", provider=None, clock=now):
             if scope["path"] == "/mcp":
                 auth = headers.get("authorization", "").split()
                 user = (
-                    store.resolve(auth[1], "mcp")
+                    await store.run(store.resolve, auth[1], "mcp")
                     if len(auth) == 2 and auth[0].lower() == "bearer"
                     else None
                 )
@@ -113,15 +113,15 @@ def create_app(path=":memory:", provider=None, clock=now):
     @app.get("/api/events")
     async def events(request: Request):
         cookie = request.cookies.get("twiggy", "")
-        owner = store.resolve(cookie, "web")
+        owner = await store.run(store.resolve, cookie, "web")
         check(owner, "Sign in again", 401)
 
         async def updates():
             last = None
             for tick in range(120):
-                if store.resolve(cookie, "web") != owner:
+                if await store.run(store.resolve, cookie, "web") != owner:
                     return
-                state = service.call(owner, "state")
+                state = await store.run(service.call, owner, "state")
                 current = json.dumps(
                     {
                         "cart": state["cart"],
@@ -162,7 +162,7 @@ def create_app(path=":memory:", provider=None, clock=now):
                 "Provide city, diet and allergens",
             )
             data = fresh(dict(b, address=b.get("address") or f"Demo address, {b['city']}"))
-            return {"token": store.issue(store.create(data), "mcp")}
+            return {"token": await store.run(lambda: store.issue(store.create(data), "mcp"))}
         owner, cookie = await store.browser(request.cookies.get("twiggy", ""), action, b)
         if action in ("login", "logout", "signup"):
             action = "state"
@@ -178,7 +178,7 @@ def create_app(path=":memory:", provider=None, clock=now):
             )
         else:
             if action == "mcp/token":
-                result = {"token": store.personal_token(owner)}
+                result = {"token": await store.run(store.personal_token, owner)}
             elif action.startswith("group/"):
                 result = service.group(owner, action, b)
             else:
@@ -187,7 +187,7 @@ def create_app(path=":memory:", provider=None, clock=now):
                         b = Search.model_validate(b).model_dump(exclude_none=True)
                     except ValidationError:
                         raise Problem("Invalid search filters")
-                result = service.call(owner, action, b)
+                result = await store.run(service.call, owner, action, b)
                 if action == "chat":
                     if provider and result["items"]:
                         result = await provider.rank(result)
@@ -204,6 +204,11 @@ def create_app(path=":memory:", provider=None, clock=now):
                 samesite="strict",
             )
         return response
+
+    @app.get("/healthz")
+    async def health():
+        # Report configuration only. Polling this endpoint must not keep Neon awake.
+        return {"storage": "postgresql" if store.postgres else "sqlite"}
 
     @app.get("/")
     @app.get("/{file}")

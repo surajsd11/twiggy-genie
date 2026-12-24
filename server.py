@@ -13,6 +13,7 @@ def application():
     return create_app(
         os.getenv("DB_PATH", str(ROOT / "twiggy.db")),
         None if os.getenv("TWIGGY_OFFLINE") == "1" else Groq(),
+        database_url=os.getenv("DATABASE_URL"),
     )
 
 

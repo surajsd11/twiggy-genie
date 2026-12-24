@@ -1,6 +1,8 @@
 """Ephemeral offline server for the browser, Inspector and JS client contract tests."""
 
+import os
 import socket
+from urllib.parse import urlsplit
 
 import uvicorn
 
@@ -8,7 +10,10 @@ from twiggy.store import now
 from twiggy.web import create_app
 
 offset = 0
-app = create_app(clock=lambda: now() + offset)
+test_url = os.getenv("TEST_DATABASE_URL")
+if test_url and urlsplit(test_url).hostname not in ("localhost", "127.0.0.1", "::1"):
+    raise ValueError("Use a local test database only")
+app = create_app(clock=lambda: now() + offset, database_url=test_url)
 
 
 @app.post("/_test/advance/{ms}")

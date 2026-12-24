@@ -2,7 +2,7 @@
 
 [Open the live app](https://twiggy-genie-9k1a.onrender.com/) · [Evaluation traces](https://twiggy-genie-9k1a.onrender.com/results.html) · [Source deployed on 24 Dec 2026](https://github.com/surajsd11/twiggy-genie/tree/814252f)
 
-**Remote MCP** — `https://twiggy-genie-9k1a.onrender.com/mcp`. Use the test token instructions below. Render Free can take 50 seconds or more to wake up. Open the app first and wait for the menu. The free instance has temporary storage, so use only simulated details.
+**Remote MCP** — `https://twiggy-genie-9k1a.onrender.com/mcp`. Use the test token instructions below. Render Free can take 50 seconds or more to wake up. Open the app first and wait for the menu. SQLite on Render Free is temporary. Use only simulated details.
 
 ## Test access and feature status
 
@@ -17,6 +17,7 @@ On 24 Dec 2026 the public deployment passed MCP Inspector discovery of eight too
 | Initial build | Generated the commerce service, MCP tools, chat interface, safety checks and evaluation harness from the assignment brief. |
 | Python migration | Ported the server and agent to Python, adapted the tests, implemented Groq fallback and ran local checks. |
 | Deployment | Prepared Docker and GitHub Actions, published the code, configured Render Free, ran public MCP checks and updated documentation. |
+| Database | Implemented PostgreSQL storage, the SQLite importer and concurrency tests. |
 
 The backend, Groq agent, local search, evaluation and eight MCP tools run on Python 3.14. The browser uses plain HTML, CSS and JavaScript. No Node.js server or frontend build is required.
 
@@ -27,6 +28,10 @@ python -m venv .venv
 ```
 
 On Linux or macOS, use `.venv/bin/python` instead. The examples below assume the virtual environment is activated. Open [the web app](http://127.0.0.1:4173/) and select **Sign in → Create an account** to save a guest bag. Under **Preferences**, set a delivery address, city, coordinates, budget, diet and allergens. Use fictional addresses. All orders and deliveries are simulations.
+
+## Persistent storage
+
+Set `DATABASE_URL` in the hosting environment to use PostgreSQL. Without it, the server uses SQLite. An invalid URL fails startup. See [database setup and migration](RUN.md#postgresql-on-neon-free) before replacing a deployment. The agent evaluator always uses isolated SQLite. CI also exercises PostgreSQL with synthetic data.
 
 ## Recorded agent evaluation
 

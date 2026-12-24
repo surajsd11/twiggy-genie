@@ -67,7 +67,7 @@ class Agent:
                 previous = self.memory.pop(owner, {})
                 ctx = previous if previous.get("session") == b.get("session") else {}
                 new = {"session": uid(), "until": now + 1800000}
-                state = self.service.call(owner, "state")
+                state = await self.service.store.run(self.service.call, owner, "state")
                 async with create_connected_server_and_client_session(self.server) as client:
                     turn = Turn(client, self.provider, emit, state, ctx, new)
                     try:

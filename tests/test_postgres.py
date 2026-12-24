@@ -87,3 +87,19 @@ def test_failed_import_rolls_back(database, tmp_path):
         migrate(path, database)
     with psycopg.connect(database) as conn:
         assert conn.execute("SELECT count(*) FROM users").fetchone() == (0,)
+
+
+def test_local_neon_config(monkeypatch, tmp_path):
+    import server
+
+    monkeypatch.setattr(server, "ROOT", tmp_path)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert server.database_url() is None
+    path = tmp_path / ".env.neon"
+    path.write_text("DATABASE_URL=postgresql://localhost/local")
+    assert server.database_url() == "postgresql://localhost/local"
+    path.write_text("")
+    with pytest.raises(RuntimeError):
+        server.database_url()
+    monkeypatch.setenv("DATABASE_URL", "postgresql://localhost/deployed")
+    assert server.database_url() == "postgresql://localhost/deployed"

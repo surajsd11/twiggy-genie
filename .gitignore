@@ -4,6 +4,8 @@ twiggy.db*
 *.log
 .env
 .env.*
+.neon
+.neon/
 !.env.example
 .venv/
 __pycache__/

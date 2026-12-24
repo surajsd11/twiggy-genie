@@ -4,6 +4,8 @@ Use Python 3.14. Follow the virtual environment setup in [README](README.md), th
 
 ## PostgreSQL on Neon Free
 
+For local development, Neon CLI uses the repository's neon.ts to write a private .env.neon file. The Python server uses DATABASE_URL from the process first, then DATABASE_URL from .env.neon. If neither a process setting nor a Neon file exists, it uses SQLite. A malformed or empty Neon configuration fails startup. After linking, restart the app and check /healthz. To refresh a linked project, run `neon env pull`. Never commit .neon, .env.neon or exported data. Render must receive its own private DATABASE_URL because local files are excluded from the image.
+
 1. Use a dedicated empty database in a Neon Free project. Choose Singapore if available. No paid disks, add-ons or Render database are required.
 2. Before restarting Render, decide whether you need existing SQLite records. A redeploy can erase the old container. Local and Render databases are separate. A new PostgreSQL connection does not transfer either one.
 3. For an existing private snapshot, stop writes first. Set DATABASE_URL privately in the process environment and run `python migrate.py path/to/snapshot.db` before starting the new app. This imports users including carts and orders, credentials and legacy sessions in one transaction. The importer refuses a populated target. Keep the original private until verified. Skip this step for a fresh database.

@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 
+import certifi
 from psycopg import Error
 from psycopg.conninfo import conninfo_to_dict
 from psycopg_pool import ConnectionPool
@@ -28,7 +29,9 @@ def options(url):
         raise ValueError("Database host required")
     if params["host"] not in {"localhost", "127.0.0.1", "::1"}:
         params["sslmode"] = "verify-full"
-        params.setdefault("sslrootcert", "system")
+        # Bundled libpq can resolve "system" to an empty trust store in slim images.
+        if params.get("sslrootcert", "system") == "system":
+            params["sslrootcert"] = certifi.where()
     return dict(params, connect_timeout=10, autocommit=True, prepare_threshold=None)
 
 

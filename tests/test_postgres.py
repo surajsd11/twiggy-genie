@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from urllib.parse import urlsplit
 
+import certifi
 import psycopg
 import pytest
 from psycopg import sql
@@ -15,7 +16,12 @@ from twiggy.store import Store, fresh
 
 
 def test_remote_database_requires_tls():
-    assert options("postgresql://example.com/db?sslmode=disable")["sslmode"] == "verify-full"
+    url = "postgresql://example.com/db?sslmode=disable"
+    for suffix in ("", "&sslrootcert=system"):
+        params = options(url + suffix)
+        assert params["sslmode"] == "verify-full"
+        assert params["sslrootcert"] == certifi.where()
+    assert options(url + "&sslrootcert=custom.pem")["sslrootcert"] == "custom.pem"
     with pytest.raises(ValueError):
         Store(":memory:", database_url="")
 
